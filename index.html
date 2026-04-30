@@ -111,7 +111,7 @@
             const center = eye + offset;
             const bottom = center - (tvH / 2);
             
-            // 計算插座與貓洞的統一底邊高度 (電視下緣往上約 10cm)
+            // 計算插座與貓洞的統一底邊高度
             const baseBottom = (bottom + 10).toFixed(0); 
 
             let wallNote = "";
@@ -129,34 +129,25 @@
 
                 ${wallNote}
 
-                <div class="bg-blue-50 p-6 rounded-2xl mb-4">
-                    <p class="text-blue-800 font-bold mb-3 text-sm">📐 現場放樣數據 (水電標註點)</p>
-                    <div class="space-y-3">
-                        <div class="flex justify-between items-end border-b border-blue-100 pb-2">
-                            <span class="text-xs text-blue-600 font-medium">電視中心點離地</span>
-                            <span class="text-xl font-black text-blue-900">${center} cm</span>
-                        </div>
-                        <div class="flex justify-between items-end border-b border-blue-100 pb-2">
-                            <span class="text-xs text-blue-600 font-bold">插座與貓洞下緣離地</span>
-                            <span class="text-xl font-black text-blue-900">${baseBottom} cm</span>
-                        </div>
-                    </div>
-                    <p class="text-[10px] text-blue-400 mt-2 font-medium leading-tight">※ 將插座與貓洞底邊統一對齊此高度，可完全隱藏於電視後方且不干涉掛架。</p>
+                <div class="bg-blue-600 p-6 rounded-2xl mb-6 shadow-lg shadow-blue-100 text-center">
+                    <p class="text-blue-100 font-bold mb-1 text-xs uppercase tracking-widest">水電放樣關鍵數據</p>
+                    <span class="text-xs text-blue-200 block italic mb-1">插座與貓洞下緣離地高度</span>
+                    <span class="text-4xl font-black text-white">${baseBottom} cm</span>
                 </div>
 
                 <div class="bg-slate-50 p-5 rounded-2xl mb-6 space-y-4 text-xs">
-                    <p class="text-slate-800 font-bold text-sm">🔌 水電配線溝通重點</p>
+                    <p class="text-slate-800 font-bold text-sm border-b border-slate-200 pb-2">🔌 水電配線溝通重點</p>
                     <ul class="space-y-3 text-slate-600">
                         <li class="flex gap-2">
-                            <span class="text-blue-500 font-bold">●</span>
-                            <p><b>水平平行設置：</b>電視端的「電源插座」需與「過線孔(貓洞)」呈<b>水平平行位置</b>放置。</p>
+                            <span class="text-blue-600 font-bold">●</span>
+                            <p><b>水平平行設置：</b>電視端的「電源插座」需與「過線孔(貓洞)」呈<b>水平平行位置</b>，底邊對齊 ${baseBottom}cm。</p>
                         </li>
                         <li class="flex gap-2">
-                            <span class="text-blue-500 font-bold">●</span>
+                            <span class="text-blue-600 font-bold">●</span>
                             <p><b>垂直預埋管：</b>牆內需預埋 <b>2吋(50mm) PVC管</b>，連通電視後方與下方電視櫃內部。</p>
                         </li>
                         <li class="flex gap-2">
-                            <span class="text-blue-500 font-bold">●</span>
+                            <span class="text-blue-600 font-bold">●</span>
                             <p><b>下層配置：</b>網路孔、訊號孔請統一設置在<b>電視櫃內部</b>，與過線管下出口對接。</p>
                         </li>
                     </ul>
