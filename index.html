@@ -12,23 +12,22 @@
     </div>
 
     <script>
-        let currentPath = ''; // 'planning' 或 'finished'
-        let answers = { distance: 300, eyeHeight: 110, tvSize: "65吋" };
+        let currentPath = ''; 
+        let answers = { distance: 300, eyeHeight: 110, tvSize: "65吋", wallType: "水泥牆" };
 
         function render() {
             const app = document.getElementById('app');
             
-            // 第一步：階段選擇
             if (!currentPath) {
                 app.innerHTML = `
                     <div class="text-center mb-8">
                         <h2 class="text-2xl font-black text-slate-800">您目前的階段是？</h2>
-                        <p class="text-slate-400 mt-2 text-sm">我們將根據進度提供不同的建議</p>
+                        <p class="text-slate-400 mt-2 text-sm">提供精確數據，與師傅溝通更順利</p>
                     </div>
                     <div class="space-y-4">
                         <button onclick="startPath('planning')" class="w-full py-6 px-6 text-left border-2 border-slate-100 rounded-2xl hover:border-blue-500 hover:bg-blue-50 transition-all group">
                             <span class="block text-lg font-bold text-slate-700 group-hover:text-blue-600">🛠️ 裝潢規劃期</span>
-                            <span class="block text-sm text-slate-400">需要精確數據與設計師溝通、預埋管線。</span>
+                            <span class="block text-sm text-slate-400">需精確數據與設計師溝通、預埋管線。</span>
                         </button>
                         <button onclick="startPath('finished')" class="w-full py-6 px-6 text-left border-2 border-slate-100 rounded-2xl hover:border-blue-500 hover:bg-blue-50 transition-all group">
                             <span class="block text-lg font-bold text-slate-700 group-hover:text-blue-600">🏠 已經裝潢好</span>
@@ -39,20 +38,33 @@
                 return;
             }
 
-            // 第二步：參數設定頁面 (規劃期)
             if (currentPath === 'planning') {
                 app.innerHTML = `
                     <div class="mb-6">
                         <h2 class="text-2xl font-black text-slate-800">請設定空間參數</h2>
-                        <p class="text-slate-400 text-sm mt-1">一次設定，系統將自動計算施工建議</p>
                     </div>
-                    <div class="space-y-5">
+                    <div class="space-y-4">
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">觀看距離 (牆對牆 cm)</label>
-                            <input type="number" onchange="updateVal('distance', this.value)" value="300" class="w-full p-3 border-2 border-slate-100 rounded-xl focus:border-blue-500 outline-none transition-all">
+                            <label class="block text-sm font-bold text-slate-700 mb-1">電視牆材質</label>
+                            <select onchange="updateVal('wallType', this.value)" class="w-full p-3 border-2 border-slate-100 rounded-xl focus:border-blue-500 outline-none">
+                                <option value="水泥牆">一般水泥牆</option>
+                                <option value="木作牆">木作牆 (夾板/美耐板)</option>
+                                <option value="輕隔間">輕隔間 (矽酸鈣板/石膏板)</option>
+                                <option value="石材">大理石 / 岩板</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">觀看距離(cm)</label>
+                                <input type="number" onchange="updateVal('distance', this.value)" value="300" class="w-full p-3 border-2 border-slate-100 rounded-xl outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-bold text-slate-700 mb-1">眼睛離地(cm)</label>
+                                <input type="number" onchange="updateVal('eyeHeight', this.value)" value="110" class="w-full p-3 border-2 border-slate-100 rounded-xl outline-none">
+                            </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">預計電視尺寸</label>
+                            <label class="block text-sm font-bold text-slate-700 mb-1">電視尺寸</label>
                             <select onchange="updateVal('tvSize', this.value)" class="w-full p-3 border-2 border-slate-100 rounded-xl focus:border-blue-500 outline-none">
                                 <option value="55吋">55 吋</option>
                                 <option value="65吋" selected>65 吋</option>
@@ -60,29 +72,19 @@
                                 <option value="85吋">85 吋</option>
                             </select>
                         </div>
-                        <div>
-                            <label class="block text-sm font-bold text-slate-700 mb-1">坐姿眼睛高度 (離地 cm)</label>
-                            <input type="number" onchange="updateVal('eyeHeight', this.value)" value="110" class="w-full p-3 border-2 border-slate-100 rounded-xl focus:border-blue-500 outline-none">
-                        </div>
-                        <div class="pt-4">
-                            <button onclick="showResult()" class="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold shadow-xl hover:scale-[1.02] active:scale-95 transition-all">
-                                生成施工規格書
-                            </button>
-                        </div>
+                        <button onclick="showResult()" class="w-full py-4 mt-4 bg-slate-900 text-white rounded-2xl font-bold shadow-xl">生成施工規格書</button>
                     </div>
                 `;
             } else {
-                // 已完工路徑：直接問材質跟需求即可
                 app.innerHTML = `
-                    <h2 class="text-2xl font-black text-slate-800 mb-6">現場狀況確認</h2>
-                    <div class="space-y-4">
-                        <p class="text-slate-600 font-medium">您的牆面材質是？</p>
-                        <select id="wallMat" class="w-full p-3 border-2 border-slate-100 rounded-xl mb-4">
-                            <option value="水泥牆">水泥牆</option>
-                            <option value="木作牆">木作牆 (需確認有補強)</option>
-                            <option value="石材">大理石 / 岩板</option>
-                        </select>
-                        <button onclick="showResult('finished')" class="w-full py-4 bg-blue-600 text-white rounded-2xl font-bold shadow-lg">產出建議</button>
+                    <h2 class="text-2xl font-black text-slate-800 mb-6">現況確認</h2>
+                    <div class="space-y-5 text-sm">
+                        <p class="text-slate-600 leading-relaxed italic">「已裝潢完畢通常代表插座位置已固定。」</p>
+                        <div class="bg-amber-50 p-4 rounded-xl text-amber-900">
+                            <b>⚠️ 安裝前叮嚀：</b><br>請確認牆面內部是否有補強。若無補強或材質不明，建議加 LINE 傳送牆面照片，由師傅為您判斷安全性。
+                        </div>
+                        <a href="https://lin.ee/SCn2gST" target="_blank" class="block w-full bg-slate-900 text-white text-center py-4 rounded-2xl font-bold shadow-xl">加 LINE 諮詢師傅</a>
+                        <button onclick="location.reload()" class="w-full text-slate-400 py-2 underline">← 回上一步</button>
                     </div>
                 `;
             }
@@ -97,70 +99,66 @@
             answers[key] = val;
         }
 
-        function showResult(type) {
+        function showResult() {
             const app = document.getElementById('app');
             const tvH = { "55吋": 72, "65吋": 84, "75吋": 96, "85吋": 110 }[answers.tvSize] || 84;
             const dist = parseInt(answers.distance);
             const eye = parseInt(answers.eyeHeight);
             
-            // 計算數據
             const offset = dist > 350 ? 5 : 0;
             const center = eye + offset;
             const bottom = center - (tvH / 2);
+            
+            // 插座建議：下緣高度 = 中心點 + 10cm (略高於掛架中心) - 插座一半高度(約3.5cm)
+            // 簡化溝通，取電視下緣往上約 10-12cm 處為中心，下緣則設在下緣往上約 8cm
+            const socketBottom = bottom + 8; 
 
-            let content = '';
-
-            if (currentPath === 'planning') {
-                content = `
-                    <div class="bg-blue-50 p-6 rounded-2xl mb-6">
-                        <p class="text-blue-800 font-bold mb-3 text-sm flex items-center">📐 給設計師的施工數據</p>
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <span class="text-xs text-blue-600 block">電視中心點</span>
-                                <span class="text-xl font-black text-blue-900">${center} cm</span>
-                            </div>
-                            <div>
-                                <span class="text-xs text-blue-600 block">電視底緣離地</span>
-                                <span class="text-xl font-black text-blue-900">${bottom.toFixed(0)} cm</span>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="space-y-4 mb-8 text-sm">
-                        <div class="flex gap-3">
-                            <span class="text-lg">🔌</span>
-                            <p class="text-slate-600"><b>插座建議：</b>中心離地約 <b>${(bottom + 10).toFixed(0)}cm</b>，可完美遮擋線路且避開掛架。</p>
-                        </div>
-                        <div class="flex gap-3">
-                            <span class="text-lg">🛠️</span>
-                            <p class="text-slate-600"><b>結構強化：</b>請設計師務必確認預埋 <b>6分(18mm) 夾板</b>。</p>
-                        </div>
-                        <div class="flex gap-3">
-                            <span class="text-lg">🕳️</span>
-                            <p class="text-slate-600"><b>預埋管徑：</b>建議採用 <b>2吋(50mm) PVC管</b>，HDMI 穿線更順手。</p>
-                        </div>
-                    </div>
-                `;
-            } else {
-                content = `
-                    <div class="bg-slate-50 p-6 rounded-2xl mb-8">
-                        <h3 class="font-bold text-slate-800 mb-4">🏠 現成空間建議</h3>
-                        <p class="text-slate-600 text-sm leading-relaxed">
-                            由於您已裝潢完成，建議優先選用<b>旋轉手臂支架</b>。這能讓您在施工時有微調高度的彈性，且未來插拔線路較方便。
-                        </p>
-                    </div>
-                `;
+            let wallNote = "";
+            if (answers.wallType === "木作牆" || answers.wallType === "輕隔間") {
+                wallNote = `<div class="bg-red-50 p-4 rounded-xl border border-red-100 mb-4">
+                                <p class="text-red-800 text-xs font-bold">🛠️ 結構加強提醒</p>
+                                <p class="text-red-700 text-xs leading-relaxed">偵測到非水泥牆，請務必請設計師於電視中心位置預埋 <b>6分(18mm) 夾板</b> 補強。</p>
+                            </div>`;
             }
 
             app.innerHTML = `
                 <div class="text-center mb-6">
-                    <h2 class="text-2xl font-black text-slate-800">專業施工規劃書</h2>
+                    <h2 class="text-2xl font-black text-slate-800">專業施工規劃建議</h2>
                 </div>
-                ${content}
-                <div class="space-y-3">
-                    <a href="https://lin.ee/SCn2gST" target="_blank" class="block w-full bg-slate-900 text-white text-center py-4 rounded-2xl font-bold shadow-xl">
-                        💬 傳送報告預約安裝
+
+                ${wallNote}
+
+                <div class="bg-blue-50 p-6 rounded-2xl mb-6">
+                    <p class="text-blue-800 font-bold mb-3 text-sm">📐 現場放樣數值</p>
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <span class="text-xs text-blue-600 block italic">電視中心離地</span>
+                            <span class="text-xl font-black text-blue-900">${center} cm</span>
+                        </div>
+                        <div>
+                            <span class="text-xs text-blue-600 block italic">插座下緣離地</span>
+                            <span class="text-xl font-black text-blue-900">${socketBottom.toFixed(0)} cm</span>
+                        </div>
+                    </div>
+                    <p class="text-[10px] text-blue-400 mt-2 font-medium leading-tight">※ 插座高度建議已避開掛架干涉，並可被電視完美遮擋。</p>
+                </div>
+
+                <div class="space-y-4 mb-8 text-sm">
+                    <div class="flex gap-3">
+                        <span class="text-lg">📏</span>
+                        <p class="text-slate-600"><b>底緣參考：</b>電視最下緣離地約 <b>${bottom.toFixed(0)}cm</b>。</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <span class="text-lg">🕳️</span>
+                        <p class="text-slate-600"><b>埋管口徑：</b>建議預埋 <b>2吋(50mm) PVC管</b>，方便 HDMI 頭穿線。</p>
+                    </div>
+                </div>
+
+                <div class="space-y-3 text-center">
+                    <a href="https://lin.ee/SCn2gST" target="_blank" class="block w-full bg-slate-900 text-white py-4 rounded-2xl font-bold shadow-xl transition-all active:scale-95">
+                        💬 截圖此報告，傳給專業師傅
                     </a>
-                    <button onclick="location.reload()" class="w-full text-slate-400 text-sm py-2">← 回上一步</button>
+                    <button onclick="location.reload()" class="text-slate-400 text-sm py-2">← 重新設定參數</button>
                 </div>
             `;
         }
