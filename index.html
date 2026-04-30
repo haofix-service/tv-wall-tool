@@ -3,23 +3,59 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>電視壁掛專業規劃</title>
+    <title>電視壁掛施工專業規劃工具</title>
     <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
-    <!-- 主卡片容器 -->
-    <div id="app" class="bg-white p-8 rounded-3xl shadow-2xl shadow-blue-100 w-full max-w-md border border-slate-100">
-        <!-- 初始加載狀態 -->
-        <div class="text-center py-10 text-slate-400">載入中...</div>
+    <div id="app" class="bg-white p-8 rounded-3xl shadow-2xl shadow-blue-100 w-full max-w-md border border-slate-100 transition-all duration-500">
+        <!-- 內容由 JavaScript 生成 -->
     </div>
 
     <script>
+        // 電視高度對照表 (cm)
+        const tvData = {
+            "55吋": 72,
+            "65吋": 84,
+            "75吋": 96,
+            "85吋": 110,
+            "其他/不確定": 84
+        };
+
         const steps = [
-            { key: "scenario", title: "目前狀態", question: "您目前的空間狀況是？", options: ["正在裝潢中", "已裝潢好，準備裝電視", "舊機升級，想換壁掛"] },
-            { key: "tvSize", title: "電視尺寸", question: "您的電視尺寸大約是？", options: ["55 吋以下", "65 吋", "75 吋", "85 吋以上", "目前還不確定"] },
-            { key: "viewing", title: "觀看需求", question: "您平時主要的觀看方式？", options: ["固定在沙發正前方", "需要多角度調整 (餐廳/廚房)", "躺在床上看 (需仰角調整)", "還沒有決定"] },
-            { key: "power", title: "走線規劃", question: "牆面插座與管路規劃好了嗎？", options: ["已經規劃妥當", "還沒規劃", "不清楚，需現場評估"] },
-            { key: "wall", title: "牆面材質", question: "電視牆的材質是？", options: ["一般水泥牆", "木作牆 / 木格柵", "輕隔間牆", "大理石 / 岩板", "不確定"] }
+            { 
+                key: "distance", 
+                title: "1. 空間距離", 
+                question: "沙發牆到電視牆的距離大約是 (cm)？", 
+                isInput: true, 
+                placeholder: "一般客廳約 300", 
+                hint: "這影響建議的電視尺寸與觀看仰角。" 
+            },
+            { 
+                key: "tvSize", 
+                title: "2. 電視尺寸", 
+                question: "您預計安裝的電視尺寸？", 
+                options: ["55吋", "65吋", "75吋", "85吋", "其他/不確定"] 
+            },
+            { 
+                key: "eyeHeight", 
+                title: "3. 坐姿高度", 
+                question: "沙發坐姿時，眼睛離地高度 (cm)？", 
+                isInput: true, 
+                placeholder: "一般人約 110", 
+                hint: "如果您偏好躺著看，此數值會較低。" 
+            },
+            { 
+                key: "wallType", 
+                title: "4. 牆面材質", 
+                question: "您的電視牆面材質？", 
+                options: ["水泥牆", "木作(已有夾板補強)", "木作(尚未補強)", "輕隔間", "石材/大理石"] 
+            },
+            { 
+                key: "pipe", 
+                title: "5. 線路規劃", 
+                question: "是否需要隱藏所有線路？", 
+                options: ["是，需預埋管線", "否，使用壓條或櫃體遮蔽"] 
+            }
         ];
 
         let currentStep = 0;
@@ -27,28 +63,46 @@
 
         function render() {
             const app = document.getElementById('app');
-            
+            const step = steps[currentStep];
+
             if (currentStep < steps.length) {
-                const step = steps[currentStep];
-                app.innerHTML = `
-                    <div class="mb-8">
-                        <div class="flex justify-between items-center mb-4">
-                            <span class="px-3 py-1 bg-blue-50 text-blue-600 text-xs font-bold rounded-full">進度 ${currentStep + 1} / ${steps.length}</span>
+                if (step.isInput) {
+                    app.innerHTML = `
+                        <div class="mb-6">
+                            <span class="text-blue-600 text-xs font-bold uppercase tracking-wider">${step.title}</span>
+                            <h2 class="text-2xl font-black text-slate-800 mt-1">${step.question}</h2>
+                            <p class="text-slate-400 text-sm mt-2">${step.hint || ''}</p>
                         </div>
-                        <h2 class="text-2xl font-black text-slate-800 leading-tight">${step.question}</h2>
-                    </div>
-                    <div class="grid gap-3">
-                        ${step.options.map(opt => `
-                            <button onclick="handleSelect('${step.key}', '${opt}')" 
-                                class="w-full py-4 px-6 text-left border-2 border-slate-50 rounded-2xl hover:border-blue-500 hover:bg-blue-50 transition-all duration-300 font-semibold text-slate-600 group">
-                                <span class="group-hover:text-blue-600">${opt}</span>
-                            </button>
-                        `).join('')}
-                    </div>
-                `;
+                        <input type="number" id="manualInput" placeholder="${step.placeholder}" 
+                               class="w-full p-4 border-2 border-slate-100 rounded-2xl mb-4 focus:border-blue-500 outline-none transition-all">
+                        <button onclick="handleInputSubmit('${step.key}')" 
+                                class="w-full py-4 bg-slate-900 text-white rounded-2xl font-bold shadow-lg hover:bg-black transition-all">下一題</button>
+                    `;
+                } else {
+                    app.innerHTML = `
+                        <div class="mb-6">
+                            <span class="text-blue-600 text-xs font-bold uppercase tracking-wider">${step.title}</span>
+                            <h2 class="text-2xl font-black text-slate-800 mt-1">${step.question}</h2>
+                        </div>
+                        <div class="grid gap-3">
+                            ${step.options.map(opt => `
+                                <button onclick="handleSelect('${step.key}', '${opt}')" 
+                                    class="w-full py-4 px-6 text-left border-2 border-slate-50 rounded-2xl hover:border-blue-500 hover:bg-blue-50 transition-all font-semibold text-slate-600">
+                                    ${opt}
+                                </button>
+                            `).join('')}
+                        </div>
+                    `;
+                }
             } else {
                 showResult();
             }
+        }
+
+        function handleInputSubmit(key) {
+            const val = document.getElementById('manualInput').value;
+            const defaultVals = { distance: 300, eyeHeight: 110 };
+            handleSelect(key, val || defaultVals[key]);
         }
 
         function handleSelect(key, value) {
@@ -58,48 +112,50 @@
         }
 
         function showResult() {
-            let suggestions = [];
+            const dist = parseInt(answers.distance);
+            const eye = parseInt(answers.eyeHeight);
+            const tvH = tvData[answers.tvSize];
             
-            if (answers.viewing.includes("多角度") || answers.viewing.includes("餐廳")) {
-                suggestions.push("💎 建議選用 **「旋轉手臂式壁掛」**：能克服多角度視角，收合後同樣美觀。");
-            } else {
-                suggestions.push("📺 建議選用 **「超薄固定式壁掛」**：讓電視更貼近牆面，整體視覺最簡潔。");
-            }
-
-            if (answers.power === "還沒規劃") {
-                suggestions.push("⚡ **線路規劃提示**：建議預埋直徑 5cm 的管路，以免漂亮的牆面露出一綑醜電線。");
-            }
-
-            if (["木作牆", "輕隔間", "大理石"].some(v => answers.wall.includes(v))) {
-                suggestions.push("🛠️ **結構強化提醒**：您的牆面材質需要「補強夾板」或特殊鑽孔技術，確保長期掛載安全。");
-            }
+            // 計算：距離超過 3.5米，高度可略升 5cm
+            const heightAdjustment = dist > 350 ? 5 : 0;
+            const centerPoint = eye + heightAdjustment;
+            const bottomLine = centerPoint - (tvH / 2);
+            
+            // 建議尺寸計算 (距離除以 4 為舒適尺寸)
+            const recSize = Math.floor(dist / 4);
 
             const app = document.getElementById('app');
             app.innerHTML = `
-                <div class="text-center mb-8">
-                    <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor font-bold">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
-                        </svg>
-                    </div>
-                    <h2 class="text-2xl font-black text-slate-800">初步規劃報告</h2>
+                <div class="text-center mb-6">
+                    <h2 class="text-2xl font-black text-slate-800">施工規劃建議書</h2>
+                    <p class="text-slate-400 text-sm">提供給設計師與水電師傅參考</p>
                 </div>
                 
                 <div class="space-y-4 mb-8">
-                    ${suggestions.map(s => `
-                        <div class="bg-blue-50 p-5 rounded-2xl text-blue-900 leading-relaxed font-medium text-sm">
-                            ${s}
-                        </div>
-                    `).join('')}
+                    <div class="bg-blue-50 p-5 rounded-2xl">
+                        <p class="text-blue-800 font-bold mb-2 text-sm">📏 安裝高度參數</p>
+                        <ul class="text-blue-900 text-sm space-y-1">
+                            <li>• 電視中心離地：<strong>${centerPoint} cm</strong></li>
+                            <li>• 電視下緣離地：<strong>${bottomLine.toFixed(0)} cm</strong></li>
+                            <li>• 建議尺寸參考：<strong>${recSize} 吋以上</strong></li>
+                        </ul>
+                    </div>
+
+                    <div class="bg-amber-50 p-5 rounded-2xl text-sm">
+                        <p class="text-amber-800 font-bold mb-2">🛠️ 施工注意事項</p>
+                        <ul class="text-amber-900 space-y-2 leading-relaxed">
+                            ${answers.wallType.includes("尚未補強") ? "<li>• <b>牆面強化：</b>請務必預埋 18mm 夾板。</li>" : ""}
+                            ${answers.pipe === "是，需預埋管線" ? "<li>• <b>預埋管件：</b>建議使用 2吋(50mm) PVC 管。</li>" : ""}
+                            <li>• <b>插座位置：</b>建議避開中心點，設置在離地約 ${(bottomLine + 10).toFixed(0)}cm 處。</li>
+                        </ul>
+                    </div>
                 </div>
 
                 <div class="space-y-3">
-                    <a href="https://lin.ee/SCn2gST" target="_blank" class="block w-full bg-slate-900 text-white text-center py-4 rounded-2xl font-bold hover:bg-black shadow-xl transition-all">
-                        💬 傳送結果給專業師傅
+                    <a href="https://lin.ee/SCn2gST" target="_blank" class="block w-full bg-slate-900 text-white text-center py-4 rounded-2xl font-bold shadow-xl">
+                        💬 傳送報告預約安裝
                     </a>
-                    <button onclick="location.reload()" class="w-full text-slate-400 text-sm py-2 hover:text-slate-600 transition-colors">
-                        ← 重新測驗
-                    </button>
+                    <button onclick="location.reload()" class="w-full text-slate-400 text-sm py-2">重新計算</button>
                 </div>
             `;
         }
