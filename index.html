@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>電視壁掛專業規劃</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 min-h-screen flex items-center justify-center p-4">
+    <!-- 主卡片容器 -->
+    <div id="app" class="bg-white p-8 rounded-3xl shadow-2xl shadow-blue-100 w-full max-w-md border border-slate-100">
+        <!-- 初始加載狀態 -->
+        <div class="text-center py-10 text-slate-400">載入中...</div>
+    </div>
+
+    <script>
+        const steps = [
+            { key: "scenario", title: "目前狀態", question: "您目前的空間狀況是？", options: ["正在裝潢中", "已裝潢好，準備裝電視", "舊機升級，想換壁掛"] },
+            { key: "tvSize", title: "電視尺寸", question: "您的電視尺寸大約是？", options: ["55 吋以下", "65 吋", "75 吋", "85 吋以上", "目前還不確定"] },
+            { key: "viewing", title: "觀看需求", question: "您平時主要的觀看方式？", options: ["固定在沙發正前方", "需要多角度調整 (餐廳/廚房)", "躺在床上看 (需仰角調整)", "還沒有決定"] },
+            { key: "power", title: "走線規劃", question: "牆面插座與管路規劃好了嗎？", options: ["已經規劃妥當", "還沒規劃", "不清楚，需現場評估"] },
+            { key: "wall", title: "牆面材質", question: "電視牆的材質是？", options: ["一般水泥牆", "木作牆 / 木格柵", "輕隔間牆", "大理石 / 岩板", "不確定"] }
+        ];
+
+        let currentStep = 0;
+        let answers = {};
+
+        function render() {
+            const app = document.getElementById('app');
+            
+            if (currentStep < steps.length) {
+                const step = steps[currentStep];
+                app.innerHTML = `
+                    <div class="mb-8">
+                        <div class="flex justify-between items-center mb-4">
+                            <span class="px-3 py-1 bg-blue-50 text-blue-600 text-xs font-bold rounded-full">進度 ${currentStep + 1} / ${steps.length}</span>
+                        </div>
+                        <h2 class="text-2xl font-black text-slate-800 leading-tight">${step.question}</h2>
+                    </div>
+                    <div class="grid gap-3">
+                        ${step.options.map(opt => `
+                            <button onclick="handleSelect('${step.key}', '${opt}')" 
+                                class="w-full py-4 px-6 text-left border-2 border-slate-50 rounded-2xl hover:border-blue-500 hover:bg-blue-50 transition-all duration-300 font-semibold text-slate-600 group">
+                                <span class="group-hover:text-blue-600">${opt}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                showResult();
+            }
+        }
+
+        function handleSelect(key, value) {
+            answers[key] = value;
+            currentStep++;
+            render();
+        }
+
+        function showResult() {
+            let suggestions = [];
+            
+            if (answers.viewing.includes("多角度") || answers.viewing.includes("餐廳")) {
+                suggestions.push("💎 建議選用 **「旋轉手臂式壁掛」**：能克服多角度視角，收合後同樣美觀。");
+            } else {
+                suggestions.push("📺 建議選用 **「超薄固定式壁掛」**：讓電視更貼近牆面，整體視覺最簡潔。");
+            }
+
+            if (answers.power === "還沒規劃") {
+                suggestions.push("⚡ **線路規劃提示**：建議預埋直徑 5cm 的管路，以免漂亮的牆面露出一綑醜電線。");
+            }
+
+            if (["木作牆", "輕隔間", "大理石"].some(v => answers.wall.includes(v))) {
+                suggestions.push("🛠️ **結構強化提醒**：您的牆面材質需要「補強夾板」或特殊鑽孔技術，確保長期掛載安全。");
+            }
+
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <div class="text-center mb-8">
+                    <div class="w-16 h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor font-bold">
+                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7" />
+                        </svg>
+                    </div>
+                    <h2 class="text-2xl font-black text-slate-800">初步規劃報告</h2>
+                </div>
+                
+                <div class="space-y-4 mb-8">
+                    ${suggestions.map(s => `
+                        <div class="bg-blue-50 p-5 rounded-2xl text-blue-900 leading-relaxed font-medium text-sm">
+                            ${s}
+                        </div>
+                    `).join('')}
+                </div>
+
+                <div class="space-y-3">
+                    <a href="https://lin.ee/SCn2gST" target="_blank" class="block w-full bg-slate-900 text-white text-center py-4 rounded-2xl font-bold hover:bg-black shadow-xl transition-all">
+                        💬 傳送結果給專業師傅
+                    </a>
+                    <button onclick="location.reload()" class="w-full text-slate-400 text-sm py-2 hover:text-slate-600 transition-colors">
+                        ← 重新測驗
+                    </button>
+                </div>
+            `;
+        }
+
+        render();
+    </script>
+</body>
+</html>
